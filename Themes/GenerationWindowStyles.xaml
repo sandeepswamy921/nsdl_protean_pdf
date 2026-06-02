@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Window selector card used by APY/State pages -->
+    <Style x:Key="WindowSelectorCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SlateBrush}"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DarkBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <!-- Toggle buttons for generator mode selection -->
+    <Style x:Key="WindowSelectButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Effect" Value="{x:Null}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <!-- Content-only tab control (headers hidden) -->
+    <Style x:Key="GenTabContentOnly" TargetType="TabControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <ContentPresenter ContentSource="SelectedContent"
+                                      Margin="{TemplateBinding Padding}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tab item style used with content-only tabs -->
+    <Style x:Key="GenTabItem" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}"/>
+
+</ResourceDictionary>

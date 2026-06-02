@@ -1,0 +1,263 @@
+USE [NSDLProteanSG]
+GO
+/****** Object:  StoredProcedure [dbo].[SP_TRANSACTION_QUERY]    Script Date: 26-05-2026 23:53:31 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+ALTER   PROCEDURE [dbo].[SP_TRANSACTION_QUERY_NON]
+    @ImportId bigint,
+    @Pran bigint = NULL,
+    @StartPran bigint = NULL,
+    @EndPran bigint = NULL,
+    @StartRow int = NULL,
+    @EndRow int = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH EligiblePran AS (
+        SELECT DISTINCT gsi.PRAN
+        FROM dbo.State_GlobalSortIndex AS gsi WITH (NOLOCK)
+        WHERE gsi.ImportId = @ImportId
+          AND gsi.TierNo = 1
+          AND gsi.Category = N'NON_SUBSCRIBER'
+          AND (
+                (@StartRow IS NOT NULL AND @EndRow IS NOT NULL AND gsi.RowNo BETWEEN @StartRow AND @EndRow)
+             OR (@StartRow IS NULL AND @Pran IS NOT NULL AND gsi.PRAN = @Pran)
+             OR (@StartRow IS NULL AND @Pran IS NULL AND @StartPran IS NOT NULL AND @EndPran IS NOT NULL
+                 AND gsi.PRAN BETWEEN @StartPran AND @EndPran)
+             OR (@StartRow IS NULL AND @Pran IS NULL AND @StartPran IS NULL AND @EndPran IS NULL)
+          )
+    ),
+    BaseRows AS (
+        SELECT
+            1 AS SourceOrder,
+            CAST(NULL AS varchar(10)) AS S,
+            u.PRAN AS Id,
+            u.FROM_DATE AS OBDate,
+            N'Opening Balance (Units till date)' AS OBHeading,
+            u.SCHEME_NAME_1 AS Scheme,
+            CAST(NULL AS decimal(18, 4)) AS Amount,
+            CAST(NULL AS decimal(18, 4)) AS NAV,
+            u.SCHEME_UNITS_1 AS Units,
+            u.SCHEME_NAME_2 AS Scheme1,
+            CAST(NULL AS decimal(18, 4)) AS Amount1,
+            CAST(NULL AS decimal(18, 4)) AS NAV1,
+            u.SCHEME_UNITS_2 AS Units1,
+            u.SCHEME_NAME_3 AS Scheme2,
+            CAST(NULL AS decimal(18, 4)) AS Amount2,
+            CAST(NULL AS decimal(18, 4)) AS NAV2,
+            u.SCHEME_UNITS_3 AS Units2,
+            CAST(NULL AS decimal(18, 4)) AS DeductionUnits,
+            TRY_CAST(u.NUMBER_OF_SCHEMES AS int) AS NumberOfSchemes
+        FROM dbo.UNIT_OPEN_BAL AS u WITH (NOLOCK)
+        INNER JOIN EligiblePran AS e ON e.PRAN = u.PRAN
+        WHERE u.ImportId = @ImportId
+          AND u.TIER_TYPE = N'T1'
+
+        UNION ALL
+
+        SELECT
+            2,
+            CAST(NULL AS varchar(10)),
+            TRY_CAST(t.PRAN AS bigint),
+            t.TRANS_DATE,
+            t.PARTICULARS,
+            t.SCHEME_NAME_1,
+            t.SCHEME_AMOUNT_1,
+            t.SCHEME_NAV_1,
+            t.SCHEME_UNITS_1,
+            t.SCHEME_NAME_2,
+            t.SCHEME_AMOUNT_2,
+            t.SCHEME_NAV_2,
+            t.SCHEME_UNITS_2,
+            t.SCHEME_NAME_3,
+            t.SCHEME_AMOUNT_3,
+            t.SCHEME_NAV_3,
+            t.SCHEME_UNITS_3,
+            t.WITHDRAWAL_DEDUCTION_UNITS,
+            TRY_CAST(t.NUMBER_OF_SCHEMES AS int)
+        FROM dbo.TXN_DTLS_PART AS t WITH (NOLOCK)
+        INNER JOIN EligiblePran AS e ON e.PRAN = TRY_CAST(t.PRAN AS bigint)
+        WHERE t.ImportId = @ImportId
+          AND t.TIER_TYPE = N'T1'
+
+        UNION ALL
+
+        SELECT
+            3,
+            CAST(NULL AS varchar(10)),
+            s.PRAN,
+            s.STATEMENT_DATE,
+            N'Closing Balance',
+            s.SCHEME_NAME_1,
+            s.SCHEME_AMOUNT_1,
+            CAST(NULL AS decimal(18, 4)),
+            s.SCHEME_UNITS_1,
+            s.SCHEME_NAME_2,
+            s.SCHEME_AMOUNT_2,
+            CAST(NULL AS decimal(18, 4)),
+            s.SCHEME_UNITS_2,
+            s.SCHEME_NAME_3,
+            s.SCHEME_AMOUNT_3,
+            CAST(NULL AS decimal(18, 4)),
+            s.SCHEME_UNITS_3,
+            CAST(NULL AS decimal(18, 4)),
+            CAST(NULL AS int)
+        FROM dbo.TOTAL_TXN_DTLS_PART2 AS s WITH (NOLOCK)
+        INNER JOIN EligiblePran AS e ON e.PRAN = s.PRAN
+        WHERE s.ImportId = @ImportId
+          AND s.TIER_TYPE = N'T1'
+    ),
+    /* Scheme column that carries this row's txn (do not mix columns). */
+    WithActive AS (
+        SELECT
+            b.*,
+            CASE
+                WHEN b.Units2 IS NOT NULL OR b.Amount2 IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme2)), N'')
+                WHEN b.Units1 IS NOT NULL OR b.Amount1 IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme1)), N'')
+                WHEN b.Units IS NOT NULL OR b.Amount IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme)), N'')
+                WHEN NULLIF(LTRIM(RTRIM(b.Scheme2)), N'') IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme2)), N'')
+                WHEN NULLIF(LTRIM(RTRIM(b.Scheme1)), N'') IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme1)), N'')
+                WHEN NULLIF(LTRIM(RTRIM(b.Scheme)), N'') IS NOT NULL
+                    THEN NULLIF(LTRIM(RTRIM(b.Scheme)), N'')
+                ELSE NULL
+            END AS ActiveSchemeName
+        FROM BaseRows AS b
+    ),
+    WithSuffix AS (
+        SELECT
+            w.*,
+            CASE
+                WHEN w.OBHeading LIKE N'%Opening Balance%'
+                  OR w.OBHeading LIKE N'%Closing Balance%'
+                    THEN CASE
+                        WHEN (NULLIF(LTRIM(RTRIM(w.Scheme)), N'') LIKE N'%STATE%'
+                           OR NULLIF(LTRIM(RTRIM(w.Scheme1)), N'') LIKE N'%STATE%'
+                           OR NULLIF(LTRIM(RTRIM(w.Scheme2)), N'') LIKE N'%STATE%')
+                         AND NOT (
+                                NULLIF(LTRIM(RTRIM(w.Scheme)), N'') LIKE N'%CENTRAL%'
+                             OR NULLIF(LTRIM(RTRIM(w.Scheme1)), N'') LIKE N'%CENTRAL%'
+                             OR NULLIF(LTRIM(RTRIM(w.Scheme2)), N'') LIKE N'%CENTRAL%')
+                            THEN 2
+                        WHEN (
+                                NULLIF(LTRIM(RTRIM(w.Scheme)), N'') LIKE N'%CENTRAL%'
+                             OR NULLIF(LTRIM(RTRIM(w.Scheme1)), N'') LIKE N'%CENTRAL%'
+                             OR NULLIF(LTRIM(RTRIM(w.Scheme2)), N'') LIKE N'%CENTRAL%')
+                            THEN 1
+                        WHEN w.ActiveSchemeName LIKE N'%STATE%' THEN 2
+                        WHEN w.ActiveSchemeName LIKE N'%CENTRAL%' THEN 1
+                        ELSE 3
+                    END
+                WHEN w.ActiveSchemeName LIKE N'%STATE%' THEN 2
+                WHEN w.ActiveSchemeName LIKE N'%CENTRAL%' THEN 1
+                ELSE 3
+            END AS GovSuffix
+        FROM WithActive AS w
+    ),
+    /* GovSuffix must be in a prior CTE; SQL Server cannot reference it in the same SELECT list. */
+    WithSchemeSt AS (
+        SELECT
+            s.*,
+            CASE
+                WHEN s.GovSuffix = 1 THEN
+                    (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme)), N'') IS NOT NULL AND s.Scheme LIKE N'%CENTRAL%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme1)), N'') IS NOT NULL AND s.Scheme1 LIKE N'%CENTRAL%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme2)), N'') IS NOT NULL AND s.Scheme2 LIKE N'%CENTRAL%' THEN 1 ELSE 0 END)
+                WHEN s.GovSuffix = 2 THEN
+                    (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme)), N'') IS NOT NULL AND s.Scheme LIKE N'%STATE%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme1)), N'') IS NOT NULL AND s.Scheme1 LIKE N'%STATE%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme2)), N'') IS NOT NULL AND s.Scheme2 LIKE N'%STATE%' THEN 1 ELSE 0 END)
+                ELSE
+                    (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme)), N'') IS NOT NULL
+                           AND s.Scheme NOT LIKE N'%CENTRAL%' AND s.Scheme NOT LIKE N'%STATE%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme1)), N'') IS NOT NULL
+                           AND s.Scheme1 NOT LIKE N'%CENTRAL%' AND s.Scheme1 NOT LIKE N'%STATE%' THEN 1 ELSE 0 END)
+                  + (CASE WHEN NULLIF(LTRIM(RTRIM(s.Scheme2)), N'') IS NOT NULL
+                           AND s.Scheme2 NOT LIKE N'%CENTRAL%' AND s.Scheme2 NOT LIKE N'%STATE%' THEN 1 ELSE 0 END)
+            END AS RowSchemeCount
+        FROM WithSuffix AS s
+    ),
+    FirstSeenBySuffix AS (
+        SELECT
+            ws.Id,
+            ws.GovSuffix,
+            COALESCE(
+                MIN(
+                    CASE
+                        WHEN ws.SourceOrder = 2 THEN
+                            CAST(
+                                CONVERT(char(8), CAST(ws.OBDate AS date), 112)
+                                + N'2'
+                                AS bigint
+                            )
+                    END
+                ),
+                MIN(
+                    CAST(
+                        CONVERT(char(8), CAST(ws.OBDate AS date), 112)
+                        + RIGHT(N'0' + CAST(ws.SourceOrder AS varchar(1)), 1)
+                        AS bigint
+                    )
+                )
+            ) AS FirstSeenOrder
+        FROM WithSchemeSt AS ws
+        GROUP BY
+            ws.Id,
+            ws.GovSuffix
+    ),
+    WithTableSeq AS (
+        SELECT
+            ws.*,
+            DENSE_RANK() OVER (
+                PARTITION BY ws.Id
+                ORDER BY
+                    fs.FirstSeenOrder,
+                    CASE ws.GovSuffix WHEN 1 THEN 0 WHEN 3 THEN 1 WHEN 2 THEN 2 ELSE 3 END
+            ) AS TableSeq
+        FROM WithSchemeSt AS ws
+        INNER JOIN FirstSeenBySuffix AS fs
+            ON fs.Id = ws.Id
+           AND fs.GovSuffix = ws.GovSuffix
+    )
+    SELECT
+        CAST(CAST(w.TableSeq AS varchar(10)) AS varchar(10)) AS S,
+        w.Id,
+        w.OBDate,
+        w.OBHeading,
+        w.Scheme,
+        w.Amount,
+        w.NAV,
+        w.Units,
+        w.Scheme1,
+        w.Amount1,
+        w.NAV1,
+        w.Units1,
+        w.Scheme2,
+        w.Amount2,
+        w.NAV2,
+        w.Units2,
+        CAST(NULL AS varchar(50)) AS Scheme3,
+        CAST(NULL AS decimal(18, 4)) AS Amount3,
+        CAST(NULL AS decimal(18, 4)) AS NAV3,
+        CAST(NULL AS decimal(18, 4)) AS Units3,
+        w.DeductionUnits,
+        CAST(N'T1' AS varchar(10)) AS T,
+        CAST(CAST(w.Id AS varchar(20)) + CAST(w.TableSeq AS varchar(10)) AS varchar(30)) AS TId,
+        CAST(CASE WHEN w.RowSchemeCount > 0 THEN w.RowSchemeCount ELSE 1 END AS int) AS ST,
+        w.Id AS PRAN,
+        CAST(N'T1' AS varchar(10)) AS DATA_TIER
+    FROM WithTableSeq AS w
+    ORDER BY
+        w.Id,
+        w.TableSeq,
+        w.SourceOrder,
+        w.OBDate;
+END;

@@ -1,0 +1,436 @@
+﻿<Page x:Class="NSDL_Protean_DNF.ApyHandLetterPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  CanContentScroll="False">
+    <Grid Margin="24">
+        <Border Style="{StaticResource PageCard}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Atal Pension Yojana"
+                               FontSize="26"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Inland Letter Card Generation"
+                               FontSize="13"
+                               Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+
+                <!-- Window Selector -->
+                <StackPanel Grid.Row="1">
+                <Border x:Name="WindowSelector"
+                        Grid.Row="1"
+                        Style="{StaticResource WindowSelectorCard}"
+                        Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="10" Height="10" Fill="#FF5F57" Margin="0,0,6,0"/>
+                            <Ellipse Width="10" Height="10" Fill="#FFBD2E" Margin="0,0,6,0"/>
+                            <Ellipse Width="10" Height="10" Fill="#28C840"/>
+                            <TextBlock Text="Select Generator Window" FontSize="11"
+Foreground="{DynamicResource TextOnDarkBrush}"
+                                       FontWeight="SemiBold"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+
+                        <UniformGrid Columns="3" HorizontalAlignment="Stretch" Margin="0,8,0,0">
+                            <Button Style="{StaticResource WindowSelectButton}"
+                                    Content="Multiple PRAN"
+                                    x:Name="BtnSelectMultiple" Click="SelectMultipleMode_Click"/>
+                            <Button Style="{StaticResource WindowSelectButton}"
+                                    Content="Single PRAN"
+                                    x:Name="BtnSelectSingle" Click="SelectSingleMode_Click"/>
+                            <Button Style="{StaticResource WindowSelectButton}"
+                                    Content="Row Range"
+                                    x:Name="BtnSelectRange" Click="SelectRangeMode_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tabs (Window Mode Only) -->
+                <TabControl x:Name="ModeTabs"
+                            Grid.Row="1"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0"
+                            Style="{StaticResource GenTabContentOnly}"
+                            Visibility="Visible">
+
+                    <!-- MULTIPLE PRAN -->
+                    <TabItem Style="{StaticResource GenTabItem}" Header="Multiple PRAN PDF">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <Grid Margin="8">
+                                <Border Style="{StaticResource SectionCard}" MaxWidth="1200" HorizontalAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0">
+                                            <TextBlock Text="Multiple PRAN PDFs" Style="{StaticResource SectionTitle}"/>
+                                            <TextBlock Text="Generate inland letters for all eligible PRANs."
+                                                       Style="{StaticResource SectionHint}"
+                                                       Margin="0,4,0,0"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                                            <TextBlock Text="Batch Size" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                            <ComboBox x:Name="BatchSizeCombo"
+                                                      Height="34"
+                                                      SelectedIndex="1"
+                                                      Background="{DynamicResource CardBrush}"
+                                                      BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                      Padding="6"
+                                                      Cursor="Hand"
+                                                      KeyDown="BatchSizeCombo_KeyDown">
+                                                <ComboBoxItem Content="250"/>
+                                                <ComboBoxItem Content="500"/>
+                                                <ComboBoxItem Content="1000"/>
+                                                <ComboBoxItem Content="2000"/>
+                                                <ComboBoxItem Content="3000"/>
+                                                <ComboBoxItem Content="4000"/>
+                                                <ComboBoxItem Content="5000"/>
+                                            </ComboBox>
+
+                                                <TextBlock Text="Worker Count" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                                                <ComboBox x:Name="MultipleWorkerCountCombo"
+                                                          Height="34"
+                                                          SelectedIndex="5"
+                                                          Background="{DynamicResource CardBrush}"
+                                                          BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                          Padding="6"
+                                                          Cursor="Hand">
+                                                    <ComboBoxItem Content="1"/>
+                                                    <ComboBoxItem Content="2"/>
+                                                    <ComboBoxItem Content="3"/>
+                                                    <ComboBoxItem Content="4"/>
+                                                    <ComboBoxItem Content="5"/>
+                                                    <ComboBoxItem Content="6"/>
+                                                    <ComboBoxItem Content="7"/>
+                                                    <ComboBoxItem Content="8"/>
+                                                </ComboBox>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,14,0,0">
+                                            <Button x:Name="BtnPauseMultiple"
+                                                    Content="Pause"
+                                                    Height="36"
+                                                    MinWidth="110"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource CardBrush}"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                    BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                    BorderThickness="1"
+                                                    Click="BtnPauseMultiple_Click"
+                                                    IsEnabled="False"/>
+                                            <Button x:Name="BtnCancelMultiple"
+                                                    Content="Cancel"
+                                                    Height="36"
+                                                    MinWidth="110"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource DangerBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    Click="BtnCancelMultiple_Click"
+                                                    IsEnabled="False"/>
+                                            <Button x:Name="BtnGenerateMultiple"
+                                                    Content="Generate PDF"
+                                                    Click="BtnGenerateMultiple_Click"
+                                                    Height="40"
+                                                    MinWidth="160"
+                                                    FontWeight="SemiBold"
+                                                    Background="{DynamicResource AccentBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                                            <TextBlock x:Name="LblTimestamp"
+                                                       Text="Timestamp:"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       Visibility="Collapsed"/>
+
+                                            <ProgressBar x:Name="PdfProgress"
+                                                         Height="14"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Margin="0,6,0,0"
+                                                         Visibility="Collapsed"/>
+
+                                            <TextBlock x:Name="LblProgress"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       FontSize="12"
+                                                       Margin="0,6,0,0"
+                                                       Visibility="Collapsed"/>
+
+                                            <TextBlock x:Name="LblCurrent"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       FontSize="11"
+                                                       Margin="0,2,0,0"
+                                                       Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- SINGLE PRAN -->
+                    <TabItem Style="{StaticResource GenTabItem}" Header="Single PRAN PDF">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <Grid Margin="8">
+                                <Border Style="{StaticResource SectionCard}" MaxWidth="1200" HorizontalAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0">
+                                            <TextBlock Text="Single PRAN PDF" Style="{StaticResource SectionTitle}"/>
+                                            <TextBlock Text="Generate a PDF for a specific PRAN."
+                                                       Style="{StaticResource SectionHint}"
+                                                       Margin="0,4,0,0"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                                            <TextBlock Text="PRAN Number" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                            <TextBox x:Name="TxtPran" Style="{StaticResource GenerationInputTextBox}"
+                                                     Height="36"
+                                                     FontSize="14"
+                                                     Padding="10"
+                                                     KeyDown="TxtPran_KeyDown"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,14,0,0">
+                                            <Button x:Name="BtnGenerateSingle"
+                                                    Content="Generate PDF"
+                                                    Height="40"
+                                                    MinWidth="160"
+                                                    FontWeight="SemiBold"
+                                                    Background="{DynamicResource AccentBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    Click="BtnGenerateSingle_Click"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                                            <TextBlock x:Name="LblMessage"
+                                                       Foreground="{DynamicResource DangerBrush}"
+                                                       Margin="0,0,0,6"/>
+
+                                            <ProgressBar x:Name="PdfProgressSingle"
+                                                         Height="10"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Margin="0,6,0,0"
+                                                         Visibility="Collapsed"/>
+
+                                            <TextBlock x:Name="LblProgressSingle"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       FontSize="12"
+                                                       Margin="0,6,0,0"
+                                                       Visibility="Collapsed"/>
+
+                                            <TextBlock x:Name="LblPercentSingle"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       FontSize="11"
+                                                       HorizontalAlignment="Right"
+                                                       Margin="0,2,0,0"
+                                                       Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- ROW RANGE -->
+                    <TabItem Style="{StaticResource GenTabItem}" Header="Row Range PDF">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <Grid Margin="8">
+                                <Border Style="{StaticResource SectionCard}" MaxWidth="1200" HorizontalAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Grid Grid.Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Row Range PDF" Style="{StaticResource SectionTitle}"/>
+                                                <TextBlock Text="Generate a PDF for a row range."
+                                                           Style="{StaticResource SectionHint}"
+                                                           Margin="0,4,0,0"/>
+                                            </StackPanel>
+
+                                            <Button x:Name="BtnSelectDatasetRange"
+                                                    Grid.Column="1"
+                                                    Content="Pick Dataset"
+                                                    Style="{StaticResource DatasetMiniButton}"
+                                                    VerticalAlignment="Top"
+                                                    Margin="12,0,0,0"
+                                                    Click="BtnSelectDatasetRange_Click"/>
+                                        </Grid>
+
+                                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,12,0">
+                                                <TextBlock Text="From Row" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                                <TextBox x:Name="TxtFromRow" Height="36" Padding="10" Style="{StaticResource RangeNumberTextBox}" KeyDown="RangeInput_KeyDown"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="1">
+                                                <TextBlock Text="To Row" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                                <TextBox x:Name="TxtToRow" Height="36" Padding="10" Style="{StaticResource RangeNumberTextBox}" KeyDown="RangeInput_KeyDown"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,0,0">
+                                                <TextBlock Text="Batch Size" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                                <ComboBox x:Name="RangeBatchSizeCombo"
+                                                          Height="34"
+                                                          SelectedIndex="1"
+                                                          Background="{DynamicResource CardBrush}"
+                                                          BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                          Padding="6"
+                                                          Cursor="Hand"
+                                                          KeyDown="RangeInput_KeyDown">
+                                                    <ComboBoxItem Content="250"/>
+                                                    <ComboBoxItem Content="500"/>
+                                                    <ComboBoxItem Content="1000"/>
+                                                    <ComboBoxItem Content="2000"/>
+                                                    <ComboBoxItem Content="3000"/>
+                                                    <ComboBoxItem Content="4000"/>
+                                                    <ComboBoxItem Content="5000"/>
+                                                </ComboBox>
+
+                                                <TextBlock Text="Worker Count" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                                                <ComboBox x:Name="RangeWorkerCountCombo"
+                                                          Height="34"
+                                                          SelectedIndex="5"
+                                                          Background="{DynamicResource CardBrush}"
+                                                          BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                          Padding="6"
+                                                          Cursor="Hand">
+                                                    <ComboBoxItem Content="1"/>
+                                                    <ComboBoxItem Content="2"/>
+                                                    <ComboBoxItem Content="3"/>
+                                                    <ComboBoxItem Content="4"/>
+                                                    <ComboBoxItem Content="5"/>
+                                                    <ComboBoxItem Content="6"/>
+                                                    <ComboBoxItem Content="7"/>
+                                                    <ComboBoxItem Content="8"/>
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="2"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,14,0,0">
+                                            <Button x:Name="BtnPauseRange"
+                                                    Content="Pause"
+                                                    Height="36"
+                                                    MinWidth="110"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource CardBrush}"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                    BorderBrush="{DynamicResource BorderStrongBrush}"
+                                                    BorderThickness="1"
+                                                    Click="BtnPauseRange_Click"
+                                                    IsEnabled="False"/>
+                                            <Button x:Name="BtnCancelRange"
+                                                    Content="Cancel"
+                                                    Height="36"
+                                                    MinWidth="110"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource DangerBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    Click="BtnCancelRange_Click"
+                                                    IsEnabled="False"/>
+                                            <Button x:Name="BtnGenerateRange"
+                                                    Content="Generate PDF"
+                                                    Height="40"
+                                                    MinWidth="160"
+                                                    FontWeight="SemiBold"
+                                                    Background="{DynamicResource AccentBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    Click="BtnGenerateRange_Click"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                                            <ProgressBar x:Name="PdfProgressR"
+                                                         Height="12"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Visibility="Collapsed"
+                                                         Margin="0,6,0,0"/>
+
+                                            <TextBlock x:Name="LblProgressR"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       FontSize="12"
+                                                       Margin="0,6,0,0"
+                                                       Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</Page>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

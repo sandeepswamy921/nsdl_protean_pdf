@@ -1,0 +1,117 @@
+<Page x:Class="NSDL_Protean_DNF.UtilitiesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  CanContentScroll="False">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Database Utilities" 
+                   FontSize="24" FontWeight="Bold" Margin="0,0,0,24"/>
+
+        <TabControl Grid.Row="1">
+
+            <!-- Tab 1: Cleanup -->
+            <TabItem Header="?? Cleanup">
+                <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="32">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Delete Unnecessary Tables and Views" 
+                                   FontSize="22" FontWeight="SemiBold" Margin="0,0,0,16"
+                                   HorizontalAlignment="Center"/>
+
+                        <TextBlock Text="Removes temporary views, exclusions, and old imports" 
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,32"
+                                   HorizontalAlignment="Center" TextWrapping="Wrap"/>
+
+                        <Button Content="??? Execute Cleanup" 
+                                Click="Cleanup_Click"
+                                Background="{DynamicResource DangerBrush}" Foreground="White"
+                                Padding="20,12" FontSize="16" FontWeight="Bold"
+                                Width="200" Height="48"
+                                Cursor="Hand" HorizontalAlignment="Center"/>
+
+                        <Button Content="Clean Temp Files"
+                                Click="CleanupTempFiles_Click"
+                                Margin="0,16,0,0"
+                                Background="{DynamicResource AccentBrush}" Foreground="White"
+                                Padding="20,12" FontSize="16" FontWeight="Bold"
+                                Width="220" Height="48"
+                                Cursor="Hand" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 2: PRAN Range -->
+            <TabItem Header="?? PRAN Range">
+                <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="32">
+                    <StackPanel>
+                        <TextBlock Text="Delete PRAN Range" 
+                                   FontSize="22" FontWeight="SemiBold" Margin="0,0,0,24"/>
+
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,0,16">
+                                <Label Content="From PRAN:" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtFromPran" FontSize="16" Height="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="24,0,0,16">
+                                <Label Content="To PRAN:" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtToPran" FontSize="16" Height="40"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Content="??? Delete Range" 
+                                Click="DeletePranRange_Click"
+                                Background="{DynamicResource DangerBrush}" Foreground="White"
+                                Padding="20,12" FontSize="16" FontWeight="Bold"
+                                Width="200" Height="48"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 3: Row Count -->
+            <TabItem Header="?? Row Count">
+                <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="32">
+                    <StackPanel>
+                        <TextBlock Text="Delete by Row Count" 
+                                   FontSize="22" FontWeight="SemiBold" Margin="0,0,0,24"/>
+
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,0,16">
+                                <Label Content="Min Rows:" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtMinRows" FontSize="16" Height="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="24,0,0,16">
+                                <Label Content="Max Rows:" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtMaxRows" FontSize="16" Height="40"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Content="??? Delete by Rows" 
+                                Click="DeleteByRowCount_Click"
+                                Background="{DynamicResource DangerBrush}" Foreground="White"
+                                Padding="20,12" FontSize="16" FontWeight="Bold"
+                                Width="200" Height="48"
+                                Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+    </ScrollViewer>
+</Page>
+

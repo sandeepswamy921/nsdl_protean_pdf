@@ -1,0 +1,142 @@
+<Page x:Class="NSDL_Protean_DNF.StateDeletePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <StackPanel Margin="0,0,0,20">
+            <TextBlock Text="State Government Schemes"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Delete All Data"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       FontSize="13"/>
+        </StackPanel>
+
+        <!-- CONTENT CARD -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource CardBrush}"
+                CornerRadius="18"
+                Padding="24"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                    <TextBlock Text="Delete All State Data"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="This will permanently delete all State import data from the database tables listed below."
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"/>
+                    <TextBlock Text="Views are not deleted because they do not store data."
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <Border Grid.Row="1"
+                        Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="12"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="12">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <TextBlock FontFamily="Consolas"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap">
+dbo.AMT_OPEN_BAL
+dbo.CHANGE_SUBSCRIBER_DTLS
+dbo.DDO_MASTER
+dbo.ExcludedPRAN
+dbo.FileHistory
+dbo.FilesHistory
+dbo.ImportedFiles
+dbo.ImportHistory
+dbo.INV_REDEM_DTLS
+dbo.INVESTMENT_DETAILS_BLOCK1
+dbo.INVESTMENT_DETAILS_BLOCK2
+dbo.LEGACY_INVST_DTLS_BLK2
+dbo.LEGACY_TOT_INST_DTLS_BLK2
+dbo.LEGACY_TOT_TXN_DTLS_PART2
+dbo.LEGACY_TXN_DTLS_PART
+dbo.LEGACY_UNIT_OPEN_BAL
+dbo.NOM_DTLS
+dbo.PRAN_MASTER
+dbo.SCHEME_PREF_DTLS
+dbo.STG_AMT_OPEN_BAL
+dbo.STG_CHANGE_SUBSCRIBER_DTLS
+dbo.STG_DDO_MASTER
+dbo.STG_INV_REDEM_DTLS
+dbo.STG_INVESTMENT_DETAILS_BLOCK1
+dbo.STG_INVESTMENT_DETAILS_BLOCK2
+dbo.STG_LEGACY_INVST_DTLS_BLK2
+dbo.STG_LEGACY_TOT_INST_DTLS_BLK2
+dbo.STG_LEGACY_TOT_TXN_DTLS_PART2
+dbo.STG_LEGACY_TXN_DTLS_PART
+dbo.STG_LEGACY_UNIT_OPEN_BAL
+dbo.STG_NOM_DTLS
+dbo.STG_PRAN_MASTER
+dbo.STG_SCHEME_PREF_DTLS
+dbo.STG_TOTAL_INV_DTLS_BLOCK2
+dbo.STG_TOTAL_INV_REDEM_DTLS
+dbo.STG_TOTAL_TXN_DTLS_PART2
+dbo.STG_TXN_DTLS_PART
+dbo.STG_UNIT_OPEN_BAL
+dbo.STG_UPS_IC_BC
+dbo.TOTAL_INV_DTLS_BLOCK2
+dbo.TOTAL_INV_REDEM_DTLS
+dbo.TOTAL_TXN_DTLS_PART2
+dbo.TXN_DTLS_PART
+dbo.UNIT_OPEN_BAL
+dbo.UPS_IC_BC
+                        </TextBlock>
+                    </ScrollViewer>
+                </Border>
+
+                <StackPanel Grid.Row="2"
+                            Margin="0,16,0,0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <TextBlock x:Name="LblStatus"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"/>
+                    <Button x:Name="BtnCleanupPidTemp"
+                            Content="Clean old PID temp folders"
+                            Padding="18,8"
+                            Background="{DynamicResource SurfaceBrush}"
+                            Foreground="{DynamicResource TextPrimaryBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            Margin="0,0,10,0"
+                            Click="CleanupPidTemp_Click"/>
+                    <Button x:Name="BtnDeleteAll"
+                            Content="Delete Selected Dataset"
+                            Padding="18,8"
+                            Background="{DynamicResource DangerBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="DeleteAll_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>
+

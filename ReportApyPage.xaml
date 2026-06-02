@@ -1,0 +1,116 @@
+<Page x:Class="NSDL_Protean_DNF.ReportApyPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  CanContentScroll="False">
+    <Grid Margin="24">
+        <Border Style="{StaticResource PageCard}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <StackPanel Margin="0,0,0,16">
+                    <TextBlock Text="Atal Pension Yojana Reports"
+                               FontSize="26"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Generate a summary PDF for APY imports."
+                               FontSize="13"
+                               Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <TextBlock Text="Import Summary PDF" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="Choose an import batch and export a one-page overview."
+                                       Style="{StaticResource SectionHint}"
+                                       Margin="0,4,0,12"/>
+
+                            <TextBlock Text="Import Batch" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ImportCombo"
+                                      Height="34"
+                                      DisplayMemberPath="DisplayName"
+                                      SelectionChanged="ImportCombo_SelectionChanged"
+                                      Background="{DynamicResource CardBrush}"
+                                      BorderBrush="{DynamicResource BorderStrongBrush}"
+                                      Padding="6"
+                                      Cursor="Hand"/>
+
+                            <TextBlock x:Name="LblImportMeta"
+                                       Text="Select an import to see details."
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Margin="0,8,0,0"/>
+
+                            <TextBlock Text="Output Folder" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtOutputFolder"
+                                         Height="34"
+                                         Background="{DynamicResource CardBrush}"
+                                         BorderBrush="{DynamicResource BorderStrongBrush}"
+                                         Padding="8"
+                                         TextWrapping="NoWrap"/>
+                                <Button Grid.Column="1"
+                                        Content="Browse"
+                                        Click="BrowseOutput_Click"
+                                        Margin="8,0,0,0"
+                                        MinWidth="90"
+                                        Height="34"
+                                        Background="{DynamicResource AccentBrush}"
+                                        Foreground="White"
+                                        BorderThickness="0"/>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        Margin="0,14,0,0">
+                                <Button Content="Generate PDF"
+                                        Click="GenerateReport_Click"
+                                        MinWidth="160"
+                                        Height="40"
+                                        FontWeight="SemiBold"
+                                        Background="{DynamicResource AccentBrush}"
+                                        Foreground="White"
+                                        BorderThickness="0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Columns="3" Margin="0,12,0,0">
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <Border Height="4" Background="{DynamicResource AccentBrush}" CornerRadius="3" Margin="0,0,0,10"/>
+                                <TextBlock Text="Inland PRANs" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock x:Name="LblInlandCount" Text="0" FontSize="26" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <Border Height="4" Background="{DynamicResource SuccessBrush}" CornerRadius="3" Margin="0,0,0,10"/>
+                                <TextBlock Text="A4 PRANs" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock x:Name="LblA4Count" Text="0" FontSize="26" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource StatCard}">
+                            <StackPanel>
+                                <Border Height="4" Background="{DynamicResource WarningBrush}" CornerRadius="3" Margin="0,0,0,10"/>
+                                <TextBlock Text="Total PRANs" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock x:Name="LblTotalCount" Text="0" FontSize="26" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</Page>

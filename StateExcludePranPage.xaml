@@ -1,0 +1,190 @@
+<Page x:Class="NSDL_Protean_DNF.StateExcludePranPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  CanContentScroll="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="State Government Schemes"
+                       FontSize="27"
+                       FontWeight="Bold"
+                       FontFamily="{DynamicResource FontDisplay}"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Exclude PRAN"
+                       Margin="0,2,0,0"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       FontSize="13"/>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Style="{StaticResource PageCard}"
+                Padding="22">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBox x:Name="TxtPran"
+                             Style="{StaticResource GenerationInputTextBox}"
+                             Width="280"
+                             Height="36"
+                             Margin="0,0,10,0"
+                             ToolTip="Enter PRAN / Id"
+                             TextChanged="TxtPran_TextChanged"/>
+                    <Button Content="Search"
+                            Width="102"
+                            Height="36"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="Search_Click"/>
+                    <Button x:Name="BtnExclude"
+                            Content="Exclude PRAN"
+                            Width="132"
+                            Height="36"
+                            Margin="0,0,10,0"
+                            Background="{DynamicResource DangerBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="Exclude_Click"/>
+                    <Button x:Name="BtnInclude"
+                            Content="Include Back"
+                            Width="126"
+                            Height="36"
+                            Background="{DynamicResource SuccessBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="Include_Click"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="TxtExcelPath"
+                             Style="{StaticResource GenerationInputTextBox}"
+                             Height="36"
+                             ToolTip="Select Excel file for bulk PRAN import"/>
+
+                    <Button x:Name="BtnBrowseExcel"
+                            Grid.Column="1"
+                            Content="Browse Excel"
+                            Width="114"
+                            Height="36"
+                            Margin="10,0,10,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="BrowseExcel_Click"/>
+
+                    <Button x:Name="BtnImportExcel"
+                            Grid.Column="2"
+                            Content="Import Excel"
+                            Width="118"
+                            Height="36"
+                            Background="{DynamicResource AccentBrush}"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Click="ImportExcel_Click"/>
+                </Grid>
+
+                <Border Grid.Row="2"
+                        Background="{DynamicResource AccentSoftBrush}"
+                        CornerRadius="10"
+                        Padding="10,7"
+                        Margin="0,0,0,12">
+                    <TextBlock x:Name="LblPranStatus"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="Type PRAN to validate, or import from Excel."/>
+                </Border>
+
+                <Border Grid.Row="3"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12"
+                        Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="120"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Import Progress"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   Margin="0,0,0,8"/>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ProgressBar x:Name="ImportProgressBar"
+                                         Minimum="0"
+                                         Maximum="100"
+                                         Height="14"
+                                         Value="0"/>
+                            <TextBlock x:Name="LblImportProgress"
+                                       Grid.Column="1"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       Text="0 / 0 (0%)"/>
+                        </Grid>
+
+                        <TextBlock x:Name="LblImportCounters"
+                                   Grid.Row="2"
+                                   Margin="0,8,0,8"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Text="Inserted: 0 | Updated: 0 | Skipped: 0 | Errors: 0"/>
+
+                        <ListBox x:Name="LstImportPrans"
+                                 Grid.Row="3"
+                                 BorderBrush="{DynamicResource BorderBrush}"
+                                 BorderThickness="1"
+                                 FontSize="12"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </Grid>
+                </Border>
+
+                <DataGrid Grid.Row="4"
+                          x:Name="GridExcluded"
+                          AutoGenerateColumns="False"
+                          HeadersVisibility="Column"
+                          CanUserAddRows="False"
+                          BorderBrush="{DynamicResource BorderBrush}"
+                          BorderThickness="1"
+                          RowHeight="34"
+                          AlternatingRowBackground="{DynamicResource SurfaceBrush}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="PRAN" Binding="{Binding PRAN}" Width="2*"/>
+                        <DataGridTextColumn Header="Duplicate Count" Binding="{Binding DuplicateCount}" Width="*"/>
+                        <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="2*"/>
+                        <DataGridTextColumn Header="Excluded On" Binding="{Binding ExcludedOn}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+    </ScrollViewer>
+</Page>
